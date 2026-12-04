@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.db
+app/logs/
+logs/
+uploads/
+.idea/
+.vscode/
+.pytest_cache/
+Web-Client/node_modules/
+Web-Client/dist/

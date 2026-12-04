@@ -1,0 +1,49 @@
+services:
+  backend:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      SECRET_KEY: ${SECRET_KEY:-change-me-in-production}
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////data/ecoeye.db}
+      LOCAL_UPLOAD_DIR: /data/uploads
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:5000}
+      INFERENCE_ENGINE: ${INFERENCE_ENGINE:-mock}
+    volumes:
+      - ecoeye-data:/data
+
+  frontend:
+    build:
+      context: ./Web-Client
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:5000/api}
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
+
+  # ---- 生产扩展（按需取消注释，并在 backend.environment 中切换 DATABASE_URL / STORAGE_BACKEND）----
+  # mysql:
+  #   image: mysql:8
+  #   environment:
+  #     MYSQL_ROOT_PASSWORD: change-me
+  #     MYSQL_DATABASE: ecoeye
+  #   volumes:
+  #     - mysql-data:/var/lib/mysql
+  #
+  # minio:
+  #   image: minio/minio
+  #   command: server /data --console-address ":9001"
+  #   environment:
+  #     MINIO_ROOT_USER: change-me
+  #     MINIO_ROOT_PASSWORD: change-me-too
+  #   ports:
+  #     - "9000:9000"
+  #     - "9001:9001"
+  #   volumes:
+  #     - minio-data:/data
+
+volumes:
+  ecoeye-data:
+  # mysql-data:
+  # minio-data:
